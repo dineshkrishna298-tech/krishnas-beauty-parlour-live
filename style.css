@@ -1008,6 +1008,30 @@ a {
   font-size: 0.95rem;
 }
 
+.sync-status {
+  margin-top: 6px;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background-color: var(--surface-tint);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.sync-status.live {
+  background-color: #eaf8f0;
+  color: var(--success);
+  border-color: #b7dcc8;
+}
+
+.sync-status.error {
+  background-color: #fff3f3;
+  color: var(--danger);
+  border-color: #e6b8b8;
+}
+
 .admin-header-actions {
   display: flex;
   flex-wrap: wrap;
