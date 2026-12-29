@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Krishna's Beauty Parlour | Slot Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header and Navigation -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="#home" class="brand">Krishna's Beauty Parlour</a>
+      <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        Menu
+      </button>
+      <nav id="nav-links" class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#services">Services</a>
+        <a href="#booking">Book Slot</a>
+        <a href="#bookings">My Bookings</a>
+        <a href="admin.html" id="nav-admin">Admin</a>
+        <a href="login.html" id="nav-login">Login</a>
+        <a href="register.html" id="nav-register" class="nav-cta">Register</a>
+        <span id="nav-user" class="nav-user hidden"></span>
+        <button type="button" id="nav-logout" class="nav-logout hidden">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home Hero Slideshow -->
+    <section id="home" class="hero-slider" aria-label="Featured highlights">
+      <div class="slides-container">
+        <!-- Slide 1 -->
+        <div class="slide active">
+          <img src="images/slide-1.jpg" alt="Krishna's Beauty Parlour modern interior" class="slide-bg">
+          <div class="slide-overlay"></div>
+          <div class="container slide-inner">
+            <div class="slide-content">
+              <p class="slide-tag">Beauty &amp; Wellness Studio</p>
+              <h1>Krishna's Beauty Parlour</h1>
+              <p class="slide-subtitle">
+                Relaxing care, timeless style, and effortless online slot booking for every special moment.
+              </p>
+              <div class="hero-actions">
+                <a href="#booking" class="btn btn-primary">Book an Appointment</a>
+                <a href="#services" class="btn btn-light">View Services</a>
+              </div>
+              <p class="slide-meta">Open Daily: 10:00 AM - 7:00 PM &bull; Instant Slot Confirmation</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide">
+          <img src="images/slide-2.jpg" alt="Luxury facial and skincare spa treatment" class="slide-bg">
+          <div class="slide-overlay"></div>
+          <div class="container slide-inner">
+            <div class="slide-content">
+              <p class="slide-tag">Skincare &amp; Relaxation</p>
+              <h2>Radiant Facial &amp; Spa Rituals</h2>
+              <p class="slide-subtitle">
+                Refresh your natural glow with gentle cleansers, soothing massages, and nourishing treatments.
+              </p>
+              <div class="hero-actions">
+                <a href="#booking" class="btn btn-primary" data-select-service="Glow Facial">Book Glow Facial</a>
+                <a href="#services" class="btn btn-light">Explore Prices</a>
+              </div>
+              <p class="slide-meta">Starting from ₹399 &bull; Calm &amp; Hygienic Care</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide">
+          <img src="images/slide-3.jpg" alt="Bridal makeup brushes and pearl accessories" class="slide-bg">
+          <div class="slide-overlay"></div>
+          <div class="container slide-inner">
+            <div class="slide-content">
+              <p class="slide-tag">Bridal &amp; Party Glam</p>
+              <h2>Signature Makeup &amp; Hair Styling</h2>
+              <p class="slide-subtitle">
+                Soft glam, bridal elegance, and sleek hair styling tailored to make you shine at every celebration.
+              </p>
+              <div class="hero-actions">
+                <a href="#booking" class="btn btn-primary" data-select-service="Party Makeup">Book Party Makeup</a>
+                <a href="#services" class="btn btn-light">All Services</a>
+              </div>
+              <p class="slide-meta">Long-lasting Finish &bull; Premium Beauty Products</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slider Arrow Controls -->
+      <button type="button" id="hero-prev" class="slider-arrow slider-prev" aria-label="Previous slide">&#10094;</button>
+      <button type="button" id="hero-next" class="slider-arrow slider-next" aria-label="Next slide">&#10095;</button>
+
+      <!-- Slider Pagination Dots -->
+      <div id="hero-dots" class="slider-dots" role="tablist" aria-label="Choose slide"></div>
+    </section>
+
+    <!-- Highlights / Why Choose Us -->
+    <section class="highlights-section" aria-label="Why choose us">
+      <div class="container highlights-grid">
+        <div class="highlight-card">
+          <span class="highlight-badge">01</span>
+          <h3>Expert Stylists</h3>
+          <p>Skilled beauty care tailored to your skin tone, hair type, and personal style.</p>
+        </div>
+        <div class="highlight-card">
+          <span class="highlight-badge">02</span>
+          <h3>Hygiene First</h3>
+          <p>Clean tools, fresh towels, and sanitized stations for every single appointment.</p>
+        </div>
+        <div class="highlight-card">
+          <span class="highlight-badge">03</span>
+          <h3>Quality Products</h3>
+          <p>Gentle, skin-friendly serums, hair treatments, and trusted makeup essentials.</p>
+        </div>
+        <div class="highlight-card">
+          <span class="highlight-badge">04</span>
+          <h3>Easy Slot Booking</h3>
+          <p>No waiting in queues—pick your slot online with quick WhatsApp updates.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Price Menu</p>
+          <h2>Our Signature Services</h2>
+          <p>Tap any service below to pre-select it in your booking form.</p>
+        </div>
+        <!-- Cards are generated dynamically by script.js -->
+        <div id="services-grid" class="services-grid"></div>
+      </div>
+    </section>
+
+    <!-- Booking Form Section -->
+    <section id="booking" class="section section-tinted">
+      <div class="container booking-wrapper">
+        <div class="section-heading">
+          <p class="eyebrow">Reserve Now</p>
+          <h2>Book Your Slot</h2>
+          <p>Choose your service, preferred date, and an available time slot.</p>
+          <p id="booking-auth-note" class="booking-auth-note">
+            Have an account? <a href="login.html">Login</a> or <a href="register.html">Register</a> to auto-fill your details.
+          </p>
+        </div>
+
+        <form id="booking-form" class="card booking-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="customer-name">Full Name</label>
+              <input type="text" id="customer-name" name="name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group">
+              <label for="customer-phone">Phone Number</label>
+              <input type="tel" id="customer-phone" name="phone" placeholder="e.g. 9876543210" required>
+            </div>
+
+            <div class="form-group">
+              <label for="customer-email">Email Address</label>
+              <input type="email" id="customer-email" name="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="service-select">Service</label>
+              <select id="service-select" name="service" required>
+                <option value="">Select a service</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="booking-date">Preferred Date</label>
+              <input type="date" id="booking-date" name="date" required>
+            </div>
+
+            <div class="form-group">
+              <label for="time-slot">Time Slot</label>
+              <select id="time-slot" name="timeSlot" required>
+                <option value="">Select a time slot</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="slot-hint" class="slot-hint">Select a date to see available time slots.</p>
+          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+
+          <button type="submit" class="btn btn-primary btn-block">Confirm Booking</button>
+        </form>
+
+        <!-- Shown after a successful booking -->
+        <div id="confirmation-card" class="card confirmation-card hidden" aria-live="polite">
+          <h3>Booking Confirmed!</h3>
+          <p id="confirmation-summary" class="confirmation-summary"></p>
+          <p id="email-status" class="email-status"></p>
+          <div class="confirmation-actions">
+            <a id="whatsapp-link" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+              Send Details on WhatsApp
+            </a>
+            <a href="#bookings" class="btn btn-outline">View My Bookings</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Client Reviews Slider -->
+    <section class="section reviews-section" aria-label="Customer reviews">
+      <div class="container reviews-wrapper">
+        <div class="section-heading">
+          <p class="eyebrow">Testimonials</p>
+          <h2>What Our Clients Say</h2>
+          <p>Kind words from happy guests who visited Krishna's Beauty Parlour.</p>
+        </div>
+
+        <div class="card review-slider-card">
+          <div class="review-slide active">
+            <p class="review-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+            <p class="review-quote">
+              "The Glow Facial left my skin so fresh and bright. Booking my slot online took less than a minute and there was zero waiting!"
+            </p>
+            <p class="review-author">Ananya Reddy</p>
+            <p class="review-service">Glow Facial</p>
+          </div>
+
+          <div class="review-slide">
+            <p class="review-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+            <p class="review-quote">
+              "Loved my party makeup look! It stayed natural and flawless all evening. Calm studio, super clean tools, and polite staff."
+            </p>
+            <p class="review-author">Kavya Sharma</p>
+            <p class="review-service">Party Makeup</p>
+          </div>
+
+          <div class="review-slide">
+            <p class="review-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+            <p class="review-quote">
+              "My hair spa and haircut were amazing. Super relaxing experience and very reasonable prices for the quality of service."
+            </p>
+            <p class="review-author">Sneha Nair</p>
+            <p class="review-service">Hair Spa &amp; Styling</p>
+          </div>
+
+          <div class="review-controls">
+            <button type="button" id="review-prev" class="review-btn" aria-label="Previous review">&#10094;</button>
+            <div id="review-dots" class="review-dots"></div>
+            <button type="button" id="review-next" class="review-btn" aria-label="Next review">&#10095;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bookings List Section -->
+    <section id="bookings" class="section section-tinted">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Your Schedule</p>
+          <h2>My Bookings</h2>
+          <p>Your upcoming appointments are saved on this device.</p>
+        </div>
+        <!-- Booking items are rendered dynamically by script.js -->
+        <div id="bookings-list" class="bookings-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Enhanced Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h3 class="footer-brand">Krishna's Beauty Parlour</h3>
+        <p>Your neighborhood sanctuary for skincare, hair styling, and bridal glam.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="#home">Home</a>
+        <a href="#services">Services</a>
+        <a href="#booking">Book Slot</a>
+        <a href="#bookings">My Bookings</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account &amp; Hours</h4>
+        <p>Open Daily: 10:00 AM - 7:00 PM</p>
+        <a href="login.html">Customer Login</a>
+        <a href="register.html">Create Account</a>
+        <a href="admin.html">Admin Panel</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; 2026 Krishna's Beauty Parlour. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- EmailJS SDK for automatic booking confirmation emails -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
