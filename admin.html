@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | Krishna's Beauty Parlour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+  <!-- Header and Navigation -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="index.html" class="brand">Krishna's Beauty Parlour</a>
+      <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        Menu
+      </button>
+      <nav id="nav-links" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#services">Services</a>
+        <a href="index.html#booking">Book Slot</a>
+        <button type="button" id="admin-logout-btn" class="nav-logout hidden">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <!-- Admin Login View (shown when not logged in as admin) -->
+    <section id="admin-login-section" class="auth-page">
+      <div class="hero-shape shape-one" aria-hidden="true"></div>
+      <div class="hero-shape shape-two" aria-hidden="true"></div>
+
+      <div class="container auth-container">
+        <div class="card auth-card">
+          <p class="hero-tag">Owner Access</p>
+          <h1>Admin Login</h1>
+          <p class="auth-subtitle">Sign in as admin to view all bookings and registered users.</p>
+
+          <form id="admin-login-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="admin-email">Admin Email</label>
+              <input type="email" id="admin-email" placeholder="Enter admin email" required>
+            </div>
+
+            <div class="form-group">
+              <label for="admin-password">Admin Password</label>
+              <input type="password" id="admin-password" placeholder="Enter admin password" required>
+            </div>
+
+            <p id="admin-login-message" class="form-message" role="status" aria-live="polite"></p>
+
+            <button type="submit" class="btn btn-primary btn-block">Login as Admin</button>
+          </form>
+
+          <p class="auth-switch">
+            Customer? <a href="login.html">Go to Customer Login</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard View (shown after admin logs in) -->
+    <section id="admin-dashboard-section" class="section hidden">
+      <div class="container">
+        <div class="admin-header">
+          <div>
+            <p class="hero-tag">Admin Dashboard</p>
+            <h1>Welcome, <span id="admin-display-name">Dinesh Krishna</span></h1>
+            <p class="admin-subtext">Manage appointments, check revenue, and view registered customers.</p>
+          </div>
+          <div class="admin-header-actions">
+            <a href="index.html#booking" class="btn btn-outline btn-small">New Booking</a>
+            <button type="button" id="dashboard-logout-btn" class="btn btn-danger btn-small">Logout</button>
+          </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="stats-grid">
+          <div class="card stat-card">
+            <p class="stat-label">Total Bookings</p>
+            <p id="stat-total-bookings" class="stat-value">0</p>
+          </div>
+          <div class="card stat-card">
+            <p class="stat-label">Today's Bookings</p>
+            <p id="stat-today-bookings" class="stat-value">0</p>
+          </div>
+          <div class="card stat-card">
+            <p class="stat-label">Total Revenue</p>
+            <p id="stat-total-revenue" class="stat-value">₹0</p>
+          </div>
+          <div class="card stat-card">
+            <p class="stat-label">Registered Users</p>
+            <p id="stat-total-users" class="stat-value">0</p>
+          </div>
+        </div>
+
+        <!-- All Bookings Section -->
+        <div class="card admin-panel-card">
+          <div class="admin-toolbar">
+            <h2>All Bookings</h2>
+            <div class="admin-filter-group">
+              <label for="filter-date">Filter by Date:</label>
+              <input type="date" id="filter-date">
+              <button type="button" id="clear-filter-btn" class="btn btn-outline btn-small">Show All</button>
+            </div>
+          </div>
+
+          <p id="admin-message" class="form-message" role="status" aria-live="polite"></p>
+          <div id="admin-bookings-list" class="bookings-list admin-bookings-list"></div>
+        </div>
+
+        <!-- Registered Users Section -->
+        <div class="card admin-panel-card">
+          <div class="admin-toolbar">
+            <h2>Registered Users</h2>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-body"></tbody>
+            </table>
+          </div>
+          <p id="admin-users-empty" class="empty-state hidden">No registered customers yet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Krishna's Beauty Parlour &bull; Admin Panel</p>
+    </div>
+  </footer>
+
+  <script src="admin.js"></script>
+</body>
+</html>
