@@ -69,6 +69,7 @@
             <p class="hero-tag">Admin Dashboard</p>
             <h1>Welcome, <span id="admin-display-name">Dinesh Krishna</span></h1>
             <p class="admin-subtext">Manage appointments, check revenue, and view registered customers.</p>
+            <p id="sync-status" class="sync-status">Connecting to live cloud database...</p>
           </div>
           <div class="admin-header-actions">
             <a href="index.html#booking" class="btn btn-outline btn-small">New Booking</a>
@@ -142,6 +143,10 @@
     </div>
   </footer>
 
+  <!-- Firebase SDK (Cloud Database for live sync across phones) -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>
