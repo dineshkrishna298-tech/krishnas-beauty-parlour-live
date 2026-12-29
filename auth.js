@@ -1,5 +1,5 @@
 // Storage keys for user accounts and active session
-// Note: Demo only (no backend). Real apps should hash passwords on a server.
+// Note: Demo only. Real production apps should use Firebase Auth.
 const USERS_STORAGE_KEY = "parlourUsers";
 const CURRENT_USER_KEY = "parlourCurrentUser";
 
@@ -18,7 +18,7 @@ const alreadyLoggedInBox = document.getElementById("already-logged-in");
 const loggedInText = document.getElementById("logged-in-text");
 const authLogoutBtn = document.getElementById("auth-logout-btn");
 
-// Load registered users from localStorage
+// Load registered users from localStorage (fallback if offline)
 function loadUsers() {
   const raw = localStorage.getItem(USERS_STORAGE_KEY);
   if (!raw) {
@@ -129,7 +129,18 @@ function checkExistingSession() {
   }
 }
 
-// Handle new account registration
+// Finish saving user locally and redirect to home
+function finishRegistration(newUser) {
+  saveCurrentUser(newUser, "customer");
+  showAuthMessage("Registration successful! Redirecting to home page...", "success");
+  registerForm.reset();
+
+  setTimeout(function () {
+    window.location.href = "index.html";
+  }, 900);
+}
+
+// Handle new account registration (saves to Firestore when available)
 function handleRegister(event) {
   event.preventDefault();
 
@@ -170,35 +181,50 @@ function handleRegister(event) {
     return;
   }
 
-  const users = loadUsers();
-  const existingUser = findUserByEmail(email, users);
-
-  if (existingUser) {
-    showAuthMessage("An account with this email already exists. Please login.", "error");
-    return;
-  }
-
   const newUser = {
-    id: String(Date.now()),
     name: name,
     phone: phone,
     email: email,
-    password: password
+    password: password,
+    createdAt: new Date().toISOString()
   };
 
-  users.push(newUser);
-  saveUsers(users);
-  saveCurrentUser(newUser);
-
-  showAuthMessage("Registration successful! Redirecting to home page...", "success");
-  registerForm.reset();
-
-  setTimeout(function () {
-    window.location.href = "index.html";
-  }, 1000);
+  if (db) {
+    showAuthMessage("Creating account...", "info");
+    db.collection("users").where("email", "==", email).get().then(
+      function (snapshot) {
+        if (!snapshot.empty) {
+          showAuthMessage("An account with this email already exists. Please login.", "error");
+          return;
+        }
+        db.collection("users").add(newUser).then(
+          function () {
+            finishRegistration(newUser);
+          },
+          function () {
+            showAuthMessage("Could not save account to cloud. Check Firestore rules.", "error");
+          }
+        );
+      },
+      function () {
+        showAuthMessage("Could not connect to database. Please try again.", "error");
+      }
+    );
+  } else {
+    const users = loadUsers();
+    const existingUser = findUserByEmail(email, users);
+    if (existingUser) {
+      showAuthMessage("An account with this email already exists. Please login.", "error");
+      return;
+    }
+    newUser.id = String(Date.now());
+    users.push(newUser);
+    saveUsers(users);
+    finishRegistration(newUser);
+  }
 }
 
-// Handle user login
+// Handle user login (checks Firestore first when available)
 function handleLogin(event) {
   event.preventDefault();
 
@@ -226,21 +252,56 @@ function handleLogin(event) {
     return;
   }
 
-  const users = loadUsers();
-  const user = findUserByEmail(email, users);
+  if (db) {
+    showAuthMessage("Checking account...", "info");
+    db.collection("users").where("email", "==", email).get().then(
+      function (snapshot) {
+        if (snapshot.empty) {
+          showAuthMessage("Invalid email or password. Please try again.", "error");
+          return;
+        }
+        let matchedUser = null;
+        snapshot.forEach(function (doc) {
+          const data = doc.data();
+          if (data.password === password) {
+            matchedUser = data;
+          }
+        });
 
-  if (!user || user.password !== password) {
-    showAuthMessage("Invalid email or password. Please try again.", "error");
-    return;
+        if (!matchedUser) {
+          showAuthMessage("Invalid email or password. Please try again.", "error");
+          return;
+        }
+
+        saveCurrentUser(matchedUser, "customer");
+        showAuthMessage("Login successful! Redirecting to home page...", "success");
+        loginForm.reset();
+
+        setTimeout(function () {
+          window.location.href = "index.html";
+        }, 800);
+      },
+      function () {
+        showAuthMessage("Could not connect to database. Check Firestore rules.", "error");
+      }
+    );
+  } else {
+    const users = loadUsers();
+    const user = findUserByEmail(email, users);
+
+    if (!user || user.password !== password) {
+      showAuthMessage("Invalid email or password. Please try again.", "error");
+      return;
+    }
+
+    saveCurrentUser(user, "customer");
+    showAuthMessage("Login successful! Redirecting to home page...", "success");
+    loginForm.reset();
+
+    setTimeout(function () {
+      window.location.href = "index.html";
+    }, 800);
   }
-
-  saveCurrentUser(user);
-  showAuthMessage("Login successful! Redirecting to home page...", "success");
-  loginForm.reset();
-
-  setTimeout(function () {
-    window.location.href = "index.html";
-  }, 800);
 }
 
 // Toggle mobile navigation menu
