@@ -2,6 +2,7 @@
 const PARLOUR_NAME = "Krishna's Beauty Parlour";
 const DEFAULT_COUNTRY_CODE = "91"; // Used when customer enters a 10-digit number
 const STORAGE_KEY = "parlourBookings";
+const MY_BOOKING_IDS_KEY = "parlourMyBookingIds";
 const CURRENT_USER_KEY = "parlourCurrentUser";
 
 // EmailJS settings (replace with your free EmailJS account keys for auto emails)
@@ -96,9 +97,12 @@ const bookingAuthNote = document.getElementById("booking-auth-note");
 // Tracks the booking currently shown in the confirmation card
 let lastConfirmedId = null;
 
-// Load all saved bookings from localStorage
-function loadBookings() {
-  const raw = localStorage.getItem(STORAGE_KEY);
+// Live bookings list synced from Firestore (or localStorage if offline)
+let allBookings = [];
+
+// Load saved guest booking IDs from this device
+function loadMyBookingIds() {
+  const raw = localStorage.getItem(MY_BOOKING_IDS_KEY);
   if (!raw) {
     return [];
   } else {
@@ -113,6 +117,107 @@ function loadBookings() {
       return [];
     }
   }
+}
+
+// Remember a booking ID created on this device
+function addMyBookingId(bookingId) {
+  const ids = loadMyBookingIds();
+  if (ids.indexOf(bookingId) === -1) {
+    ids.push(bookingId);
+    localStorage.setItem(MY_BOOKING_IDS_KEY, JSON.stringify(ids));
+  }
+}
+
+// Remove a booking ID from this device list
+function removeMyBookingId(bookingId) {
+  const ids = loadMyBookingIds();
+  const updated = [];
+  for (let i = 0; i < ids.length; i = i + 1) {
+    if (ids[i] !== bookingId) {
+      updated.push(ids[i]);
+    }
+  }
+  localStorage.setItem(MY_BOOKING_IDS_KEY, JSON.stringify(updated));
+}
+
+// Return bookings from memory (synced from Firestore) or localStorage fallback
+function loadBookings() {
+  if (db) {
+    return allBookings;
+  } else {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return [];
+    } else {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        } else {
+          return [];
+        }
+      } catch (error) {
+        return [];
+      }
+    }
+  }
+}
+
+// Return only the bookings this visitor should see under "My Bookings"
+function getVisibleBookings() {
+  const bookings = loadBookings();
+  const currentUser = loadCurrentUser();
+
+  if (currentUser && currentUser.role === "admin") {
+    return bookings;
+  }
+
+  if (currentUser && currentUser.email) {
+    const targetEmail = currentUser.email.toLowerCase();
+    const mine = [];
+    for (let i = 0; i < bookings.length; i = i + 1) {
+      if (bookings[i].email && bookings[i].email.toLowerCase() === targetEmail) {
+        mine.push(bookings[i]);
+      }
+    }
+    return mine;
+  }
+
+  const deviceIds = loadMyBookingIds();
+  const guestBookings = [];
+  for (let i = 0; i < bookings.length; i = i + 1) {
+    if (deviceIds.indexOf(bookings[i].id) !== -1) {
+      guestBookings.push(bookings[i]);
+    }
+  }
+  return guestBookings;
+}
+
+// Listen for real-time booking updates across all devices
+function startBookingsSync() {
+  if (!db) {
+    allBookings = loadBookings();
+    updateTimeSlots();
+    renderBookings();
+    return;
+  }
+
+  db.collection("bookings").onSnapshot(
+    function (snapshot) {
+      const items = [];
+      snapshot.forEach(function (doc) {
+        const data = doc.data();
+        data.id = doc.id;
+        items.push(data);
+      });
+      allBookings = items;
+      updateTimeSlots();
+      renderBookings();
+    },
+    function () {
+      showMessage("Could not sync bookings from cloud. Check Firestore setup.", "error");
+    }
+  );
 }
 
 // Load currently logged-in user from localStorage
@@ -183,6 +288,7 @@ function handleLogout() {
   navLinks.classList.remove("open");
   menuToggle.setAttribute("aria-expanded", "false");
   updateAuthUI();
+  renderBookings();
   showMessage("You have been logged out.", "success");
 }
 
@@ -481,8 +587,25 @@ function sortBookings(bookings) {
   return copy;
 }
 
-// Cancel a booking by id
+// Cancel a booking by id (deletes from Firestore when connected)
 function cancelBooking(bookingId) {
+  if (db) {
+    db.collection("bookings").doc(bookingId).delete().then(
+      function () {
+        removeMyBookingId(bookingId);
+        if (lastConfirmedId === bookingId) {
+          confirmationCard.classList.add("hidden");
+          lastConfirmedId = null;
+        }
+        showMessage("Booking cancelled and time slot is available again.", "success");
+      },
+      function () {
+        showMessage("Could not cancel booking. Please try again.", "error");
+      }
+    );
+    return;
+  }
+
   const bookings = loadBookings();
   const updated = [];
 
@@ -493,6 +616,7 @@ function cancelBooking(bookingId) {
   }
 
   saveBookings(updated);
+  removeMyBookingId(bookingId);
 
   if (lastConfirmedId === bookingId) {
     confirmationCard.classList.add("hidden");
@@ -506,7 +630,7 @@ function cancelBooking(bookingId) {
 
 // Render the saved bookings list
 function renderBookings() {
-  const bookings = sortBookings(loadBookings());
+  const bookings = sortBookings(getVisibleBookings());
   bookingsList.innerHTML = "";
 
   if (bookings.length === 0) {
@@ -604,42 +728,98 @@ function handleFormSubmit(event) {
     price = selectedService.price;
   }
 
+  // Show confirmation, email status, and open WhatsApp for the booked customer
+  function showBookingSuccess(savedBooking) {
+    const whatsappUrl = buildWhatsAppUrl(savedBooking);
+    lastConfirmedId = savedBooking.id;
+    confirmationSummary.textContent =
+      savedBooking.name + " booked " + savedBooking.service + " (₹" + savedBooking.price + ") on " +
+      savedBooking.date + " at " + savedBooking.timeSlot + ".";
+    whatsappLink.href = whatsappUrl;
+    confirmationCard.classList.remove("hidden");
+    sendConfirmationEmail(savedBooking);
+
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+
+    bookingForm.reset();
+    dateInput.min = getTodayDateString();
+    updateAuthUI();
+    updateTimeSlots();
+    renderBookings();
+    showMessage("Your appointment has been booked!", "success");
+    confirmationCard.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   const newBooking = {
-    id: String(Date.now()),
     name: name,
     phone: phone,
     email: email,
     service: serviceName,
     price: price,
     date: dateValue,
-    timeSlot: timeSlotValue
+    timeSlot: timeSlotValue,
+    createdAt: new Date().toISOString()
   };
 
-  bookings.push(newBooking);
-  saveBookings(bookings);
+  const submitBtn = bookingForm.querySelector('button[type="submit"]');
 
-  // Prepare confirmation box and open WhatsApp to the customer's number automatically
-  const whatsappUrl = buildWhatsAppUrl(newBooking);
-  lastConfirmedId = newBooking.id;
-  confirmationSummary.textContent =
-    newBooking.name + " booked " + newBooking.service + " (₹" + newBooking.price + ") on " +
-    newBooking.date + " at " + newBooking.timeSlot + ".";
-  whatsappLink.href = whatsappUrl;
-  confirmationCard.classList.remove("hidden");
-  sendConfirmationEmail(newBooking);
+  if (db) {
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Booking...";
+    }
+    showMessage("Checking slot availability...", "info");
 
-  // Open WhatsApp right away for the customer's entered phone number
-  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    db.collection("bookings")
+      .where("date", "==", dateValue)
+      .where("timeSlot", "==", timeSlotValue)
+      .get()
+      .then(
+        function (snapshot) {
+          if (!snapshot.empty) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Confirm Booking";
+            }
+            showMessage("This date and time slot was just booked. Please pick another slot.", "error");
+            updateTimeSlots();
+            return;
+          }
 
-  // Reset form and refresh UI
-  bookingForm.reset();
-  dateInput.min = getTodayDateString();
-  updateAuthUI();
-  updateTimeSlots();
-  renderBookings();
-  showMessage("Your appointment has been booked!", "success");
-
-  confirmationCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          db.collection("bookings").add(newBooking).then(
+            function (docRef) {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Confirm Booking";
+              }
+              newBooking.id = docRef.id;
+              addMyBookingId(docRef.id);
+              showBookingSuccess(newBooking);
+            },
+            function () {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Confirm Booking";
+              }
+              showMessage("Could not save booking to cloud. Check Firestore rules.", "error");
+            }
+          );
+        },
+        function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Confirm Booking";
+          }
+          showMessage("Could not connect to database. Please check your internet.", "error");
+        }
+      );
+  } else {
+    newBooking.id = String(Date.now());
+    bookings.push(newBooking);
+    saveBookings(bookings);
+    addMyBookingId(newBooking.id);
+    showBookingSuccess(newBooking);
+  }
 }
 
 // Toggle mobile navigation menu
@@ -860,6 +1040,7 @@ function init() {
   updateAuthUI();
   updateTimeSlots();
   renderBookings();
+  startBookingsSync();
   setupMobileMenu();
   setupHeroSlider();
   setupReviewSlider();
