@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Krishna's Beauty Parlour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+  <!-- Header and Navigation -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="index.html" class="brand">Krishna's Beauty Parlour</a>
+      <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        Menu
+      </button>
+      <nav id="nav-links" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#services">Services</a>
+        <a href="index.html#booking">Book Slot</a>
+        <a href="register.html">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <div class="hero-shape shape-one" aria-hidden="true"></div>
+    <div class="hero-shape shape-two" aria-hidden="true"></div>
+
+    <div class="container auth-container">
+      <div class="card auth-card">
+        <p class="hero-tag">Welcome Back</p>
+        <h1>Login</h1>
+        <p class="auth-subtitle">Sign in to auto-fill your details and manage bookings.</p>
+
+        <!-- Shown if a user is already logged in -->
+        <div id="already-logged-in" class="auth-notice hidden">
+          <p id="logged-in-text"></p>
+          <div class="auth-notice-actions">
+            <a href="index.html" class="btn btn-primary btn-small">Go to Home</a>
+            <button type="button" id="auth-logout-btn" class="btn btn-danger btn-small">Logout</button>
+          </div>
+        </div>
+
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" name="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" placeholder="Enter your password" required>
+          </div>
+
+          <p id="auth-message" class="form-message" role="status" aria-live="polite"></p>
+
+          <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+
+        <p class="auth-switch">
+          Don't have an account? <a href="register.html">Register here</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Krishna's Beauty Parlour &bull; Open Daily 10:00 AM - 7:00 PM</p>
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+</body>
+</html>
