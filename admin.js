@@ -1,5 +1,5 @@
 // Admin account details
-// Note: Demo only (no backend). Real apps should verify admin login on a server.
+// Note: Demo only. Real production apps should use Firebase Auth for admin login.
 const ADMIN_NAME = "Dinesh Krishna";
 const ADMIN_EMAIL = "dineshkrishna298@gmail.com";
 const ADMIN_PASSWORD = "demo@298";
@@ -34,6 +34,7 @@ const adminEmailInput = document.getElementById("admin-email");
 const adminPasswordInput = document.getElementById("admin-password");
 const adminLoginMessage = document.getElementById("admin-login-message");
 const adminDisplayName = document.getElementById("admin-display-name");
+const syncStatus = document.getElementById("sync-status");
 const statTotalBookings = document.getElementById("stat-total-bookings");
 const statTodayBookings = document.getElementById("stat-today-bookings");
 const statTotalRevenue = document.getElementById("stat-total-revenue");
@@ -45,7 +46,13 @@ const adminBookingsList = document.getElementById("admin-bookings-list");
 const adminUsersBody = document.getElementById("admin-users-body");
 const adminUsersEmpty = document.getElementById("admin-users-empty");
 
-// Helper to safely load an array from localStorage
+// Live data arrays synced from Firebase Firestore
+let liveBookings = [];
+let liveUsers = [];
+let unsubscribeBookings = null;
+let unsubscribeUsers = null;
+
+// Helper to safely load an array from localStorage (used as offline fallback)
 function loadArray(key) {
   const raw = localStorage.getItem(key);
   if (!raw) {
@@ -101,6 +108,21 @@ function padNumber(num) {
 function getTodayDateString() {
   const today = new Date();
   return today.getFullYear() + "-" + padNumber(today.getMonth() + 1) + "-" + padNumber(today.getDate());
+}
+
+// Update cloud sync status text
+function setSyncStatus(text, type) {
+  if (!syncStatus) {
+    return;
+  }
+  syncStatus.textContent = text;
+  if (type === "live") {
+    syncStatus.className = "sync-status live";
+  } else if (type === "error") {
+    syncStatus.className = "sync-status error";
+  } else {
+    syncStatus.className = "sync-status";
+  }
 }
 
 // Show feedback message in login or dashboard
@@ -174,20 +196,29 @@ function renderStats(bookings, users) {
   statTotalUsers.textContent = String(users.length);
 }
 
-// Delete a booking from admin panel
+// Delete a booking from Firestore (or localStorage fallback)
 function deleteBooking(bookingId) {
-  const bookings = loadArray(BOOKINGS_STORAGE_KEY);
-  const updated = [];
-
-  for (let i = 0; i < bookings.length; i = i + 1) {
-    if (bookings[i].id !== bookingId) {
-      updated.push(bookings[i]);
+  if (db) {
+    db.collection("bookings").doc(bookingId).delete().then(
+      function () {
+        showTextMessage(adminMessage, "Booking removed from cloud database.", "success");
+      },
+      function () {
+        showTextMessage(adminMessage, "Could not delete booking. Check Firestore rules or internet.", "error");
+      }
+    );
+  } else {
+    const updated = [];
+    for (let i = 0; i < liveBookings.length; i = i + 1) {
+      if (liveBookings[i].id !== bookingId) {
+        updated.push(liveBookings[i]);
+      }
     }
+    liveBookings = updated;
+    localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(updated));
+    showTextMessage(adminMessage, "Booking removed locally.", "success");
+    renderDashboard();
   }
-
-  localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(updated));
-  showTextMessage(adminMessage, "Booking removed successfully.", "success");
-  renderDashboard();
 }
 
 // Render all bookings (with optional date filter)
@@ -300,15 +331,72 @@ function renderUsers(users) {
   }
 }
 
-// Load and display all dashboard sections
+// Draw all dashboard sections from current arrays
 function renderDashboard() {
-  const bookings = loadArray(BOOKINGS_STORAGE_KEY);
-  const users = loadArray(USERS_STORAGE_KEY);
-
   adminDisplayName.textContent = ADMIN_NAME;
-  renderStats(bookings, users);
-  renderBookings(bookings);
-  renderUsers(users);
+  renderStats(liveBookings, liveUsers);
+  renderBookings(liveBookings);
+  renderUsers(liveUsers);
+}
+
+// Stop real-time Firestore listeners
+function stopCloudSync() {
+  if (unsubscribeBookings) {
+    unsubscribeBookings();
+    unsubscribeBookings = null;
+  }
+  if (unsubscribeUsers) {
+    unsubscribeUsers();
+    unsubscribeUsers = null;
+  }
+}
+
+// Start real-time Firestore listeners for bookings and users
+function startCloudSync() {
+  stopCloudSync();
+
+  if (!db) {
+    liveBookings = loadArray(BOOKINGS_STORAGE_KEY);
+    liveUsers = loadArray(USERS_STORAGE_KEY);
+    setSyncStatus("Offline mode: showing data saved on this device only.", "error");
+    renderDashboard();
+    return;
+  }
+
+  setSyncStatus("Connecting to live cloud database...", "info");
+
+  unsubscribeBookings = db.collection("bookings").onSnapshot(
+    function (snapshot) {
+      const items = [];
+      snapshot.forEach(function (doc) {
+        const data = doc.data();
+        data.id = doc.id;
+        items.push(data);
+      });
+      liveBookings = items;
+      setSyncStatus("Live cloud sync active — new bookings appear automatically.", "live");
+      renderDashboard();
+    },
+    function () {
+      setSyncStatus("Cloud sync error: check Firestore Database & rules in Firebase Console.", "error");
+    }
+  );
+
+  unsubscribeUsers = db.collection("users").onSnapshot(
+    function (snapshot) {
+      const items = [];
+      snapshot.forEach(function (doc) {
+        const data = doc.data();
+        data.id = doc.id;
+        items.push(data);
+      });
+      liveUsers = items;
+      renderDashboard();
+    },
+    function () {
+      setSyncStatus("Could not load users from Firestore. Check rules in Firebase Console.", "error");
+    }
+  );
 }
 
 // Switch between login view and dashboard view
@@ -317,8 +405,9 @@ function updateView() {
     loginSection.classList.add("hidden");
     dashboardSection.classList.remove("hidden");
     adminLogoutBtn.classList.remove("hidden");
-    renderDashboard();
+    startCloudSync();
   } else {
+    stopCloudSync();
     loginSection.classList.remove("hidden");
     dashboardSection.classList.add("hidden");
     adminLogoutBtn.classList.add("hidden");
@@ -393,12 +482,12 @@ function initAdmin() {
   dashboardLogoutBtn.addEventListener("click", handleAdminLogout);
 
   filterDateInput.addEventListener("change", function () {
-    renderBookings(loadArray(BOOKINGS_STORAGE_KEY));
+    renderBookings(liveBookings);
   });
 
   clearFilterBtn.addEventListener("click", function () {
     filterDateInput.value = "";
-    renderBookings(loadArray(BOOKINGS_STORAGE_KEY));
+    renderBookings(liveBookings);
   });
 }
 
